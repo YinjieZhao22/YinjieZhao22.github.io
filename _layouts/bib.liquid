@@ -151,8 +151,13 @@
     <!-- Journal/Book title and date -->
     {% assign proceedings = 'inproceedings,incollection' | split: ',' %}
     {% assign thesis = 'thesis,mastersthesis,phdthesis' | split: ',' %}
-    {% if entry.type == 'misc' and entry.arxiv %}
-      {% capture entrytype %}Preprint <strong><em>arXiv:{{ entry.arxiv }}</em></strong>{% endcapture %}
+    {% assign arxiv_id = entry.arxiv %}
+    {% assign archive = entry.archiveprefix | default: entry.archivePrefix | downcase %}
+    {% if archive == 'arxiv' %}
+      {% assign arxiv_id = arxiv_id | default: entry.eprint %}
+    {% endif %}
+    {% if entry.type == 'misc' and arxiv_id %}
+      {% capture entrytype %}Preprint <strong><em>arXiv:{{ arxiv_id }}</em></strong>{% endcapture %}
     {% elsif entry.type == 'article' %}
       {% capture entrytype %}<em>{{ entry.journal }}</em>{% endcapture %}
     {% elsif proceedings contains entry.type %}
@@ -187,7 +192,7 @@
     {% assign entrytype_text = entrytype | strip_html | strip %}
     {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %},{% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
     <div class="periodical">
-      {% if entry.type == 'misc' and entry.arxiv %}
+      {% if entry.type == 'misc' and arxiv_id %}
         <span class="preprint">{{ periodical | strip }}</span>
       {% else %}
         {{ periodical | strip }}
